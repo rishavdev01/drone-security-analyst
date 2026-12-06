@@ -1,0 +1,4 @@
+FRONTEND/node_modules
+**/*.db
+.git
+**/__pycache__

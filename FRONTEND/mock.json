@@ -1,0 +1,59 @@
+{
+  "summary": {
+    "stats": { "frames": 3, "events": 3, "alerts": 1, "entities": 2 },
+    "alerts_by_severity": { "critical": 0, "high": 1, "medium": 0, "low": 0 },
+    "video_summary": "Between 2026-12-06T00:01:00Z and 2026-12-06T12:00:00Z, a person and a blue Ford F150 were recorded at the main gate and garage; notable alerts: high after-hours presence."
+  },
+  "frames": [
+    {
+      "frame_id": "frame_sample_003",
+      "ts": "2026-12-06T12:00:00Z",
+      "frame_text": "A blue Ford F150 is parked in the garage",
+      "telemetry": { "zone": "garage", "lat": 37.7749, "lon": -122.4194, "alt_m": 12, "battery_pct": 82 },
+      "detections": [{ "entity_id": "ent_sample_vehicle", "type": "vehicle", "attrs": { "colour": "blue", "make_model": "ford f150" }, "zone": "garage", "confidence": 0.9 }]
+    },
+    {
+      "frame_id": "frame_sample_002",
+      "ts": "2026-12-06T00:01:00Z",
+      "frame_text": "A person remains at the main gate",
+      "telemetry": { "zone": "main_gate", "lat": 37.7749, "lon": -122.4194, "alt_m": 8, "battery_pct": 74 },
+      "detections": [{ "entity_id": "ent_sample_person", "type": "person", "attrs": { "colour": null, "make_model": null }, "zone": "main_gate", "confidence": 0.8 }]
+    },
+    {
+      "frame_id": "frame_sample_001",
+      "ts": "2026-12-06T00:00:00Z",
+      "frame_text": "A person is present at the main gate",
+      "telemetry": { "zone": "main_gate", "lat": 37.7749, "lon": -122.4194, "alt_m": 6, "battery_pct": 75 },
+      "detections": [{ "entity_id": "ent_sample_person", "type": "person", "attrs": { "colour": null, "make_model": null }, "zone": "main_gate", "confidence": 0.8 }]
+    }
+  ],
+  "events": [
+    { "frame_id": "frame_sample_003", "ts": "2026-12-06T12:00:00Z", "zone": "garage", "entity_id": "ent_sample_vehicle", "object_type": "vehicle", "object_text": "Blue FORD F150 vehicle", "log": "Blue FORD F150 vehicle spotted at garage, 12:00." },
+    { "frame_id": "frame_sample_002", "ts": "2026-12-06T00:01:00Z", "zone": "main_gate", "entity_id": "ent_sample_person", "object_type": "person", "object_text": "Person", "log": "Person spotted at main_gate, 00:01." },
+    { "frame_id": "frame_sample_001", "ts": "2026-12-06T00:00:00Z", "zone": "main_gate", "entity_id": "ent_sample_person", "object_type": "person", "object_text": "Person", "log": "Person spotted at main_gate, 00:00." }
+  ],
+  "alerts": [
+    {
+      "alert_id": "alert_sample_001",
+      "severity": "high",
+      "rule": "after_hours_presence",
+      "entity_id": "ent_sample_person",
+      "zone": "main_gate",
+      "first_seen": "2026-12-06T00:01:00Z",
+      "last_seen": "2026-12-06T00:01:00Z",
+      "duration_seconds": 0,
+      "message": "Person was present in main_gate during restricted hours at 00:01; frame frame_sample_002.",
+      "evidence": ["frame_sample_002"],
+      "recommended_action": "Review the live view and verify whether the presence is authorised."
+    }
+  ],
+  "entities": [
+    { "entity_id": "ent_sample_vehicle", "type": "vehicle", "attrs": { "colour": "blue", "make_model": "ford f150" }, "first_seen": "2026-12-06T12:00:00Z", "last_seen": "2026-12-06T12:00:00Z", "visit_count": 1, "dwell_seconds": 0, "last_zone": "garage" },
+    { "entity_id": "ent_sample_person", "type": "person", "attrs": { "colour": null, "make_model": null }, "first_seen": "2026-12-06T00:00:00Z", "last_seen": "2026-12-06T00:01:00Z", "visit_count": 1, "dwell_seconds": 60, "last_zone": "main_gate" }
+  ],
+  "telemetry": [
+    { "frame_id": "frame_sample_001", "ts": "2026-12-06T00:00:00Z", "zone": "main_gate", "lat": 37.7749, "lon": -122.4194, "alt_m": 6, "battery_pct": 75 },
+    { "frame_id": "frame_sample_002", "ts": "2026-12-06T00:01:00Z", "zone": "main_gate", "lat": 37.7749, "lon": -122.4194, "alt_m": 8, "battery_pct": 74 },
+    { "frame_id": "frame_sample_003", "ts": "2026-12-06T12:00:00Z", "zone": "garage", "lat": 37.7749, "lon": -122.4194, "alt_m": 12, "battery_pct": 82 }
+  ]
+}

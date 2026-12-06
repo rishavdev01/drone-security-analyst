@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fa" />
+    <meta
+      name="description"
+      content="Drone Security Analyst — an evidence-grounded physical security console."
+    />
+    <title>Drone Security Analyst | flytbase-style</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/vendor/hls.min.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div id="fallback-banner" class="fallback-banner" hidden>
+      Sample mode — backend unavailable. Showing clearly labelled local fixture data.
+    </div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="flytbase-style home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name"><strong>flyt</strong><span>base</span></span>
+        <span class="brand-divider"></span>
+        <span class="product-name">Security Analyst</span>
+      </a>
+      <div class="topbar-controls">
+        <label class="site-select">
+          <span class="sr-only">Select site</span>
+          <select id="site-select" aria-label="Select site">
+            <option>Primary Property</option>
+          </select>
+        </label>
+        <span id="api-connection-status" class="live-status" title="Backend API connection status"><span class="live-dot"></span><span id="api-connection-label">Connecting</span></span>
+        <time id="sim-clock" class="sim-clock">--:--:--</time>
+        <label class="speed-control">
+          <span>Replay</span>
+          <select id="replay-speed" aria-label="Replay speed">
+            <option value="0">Paused</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+        <button id="refresh-button" class="icon-button" title="Refresh dashboard" aria-label="Refresh dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner" hidden role="alert">
+      <span id="error-message"></span>
+      <button id="retry-button" class="button button-small button-outline">Retry</button>
+    </div>
+
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="site-card">
+          <div class="site-avatar">P</div>
+          <div class="site-copy"><strong>Primary Property</strong><span>Fixed-site operations</span></div>
+          <span class="online-indicator" title="Connected"></span>
+        </div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav id="main-nav" class="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-page="live"><span class="nav-icon">▶</span>Live footage</button>
+          <button class="nav-item" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+          <button class="nav-item" data-page="events"><span class="nav-icon">≡</span>Event log<span id="event-nav-count" class="nav-count">0</span></button>
+          <button class="nav-item" data-page="timeline"><span class="nav-icon">⌁</span>Frame timeline</button>
+          <button class="nav-item" data-page="entities"><span class="nav-icon">◎</span>Entities</button>
+          <button class="nav-item" data-page="agent"><span class="nav-icon">✳</span>Ask the agent</button>
+          <button class="nav-item" data-page="video"><span class="nav-icon">▣</span>Video demo</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="dock-card">
+            <div class="dock-top"><span class="dock-icon">⌂</span><span class="eyebrow">DOCKED DRONE</span><span class="status-tag" id="dock-status">--</span></div>
+            <strong id="dock-drone-name">Docked unit</strong>
+            <div class="dock-meter"><span id="dock-meter-fill"></span></div>
+            <div class="dock-meta"><span id="dock-battery">Battery --</span><span id="dock-connectivity">--</span></div>
+          </div>
+          <div class="sidebar-foot"><span class="secure-mark">✓</span> Local security workspace</div>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <div class="page-heading">
+          <div>
+            <div class="breadcrumb">FLYTBASE CONSOLE <span>/</span> SECURITY</div>
+            <h1 id="page-title">Live footage</h1>
+            <p id="page-subtitle">Connect the primary HLS camera feed and monitor its connection.</p>
+          </div>
+          <div class="heading-meta"><span class="date-pill"><span class="calendar-icon">▦</span><span id="date-label">Loading date</span></span></div>
+        </div>
+
+        <section id="page-live" class="page-panel">
+          <div class="live-layout">
+            <article class="card live-view-card">
+              <div class="card-heading">
+                <div><span class="eyebrow">PRIMARY CAMERA FEED</span><h2>Live footage</h2><p>Connect an HLS playlist to preview your live camera or drone stream.</p></div>
+                <span id="live-stream-status" class="status-tag">Not connected</span>
+              </div>
+              <div class="live-player">
+                <video id="live-stream" class="live-stream" controls playsinline muted hidden></video>
+                <div id="live-video-empty" class="live-video-empty">
+                  <span class="live-video-icon">▶</span>
+                  <strong>No live feed connected</strong>
+                  <p>Enter an HLS playlist URL below to start the primary live view.</p>
+                </div>
+              </div>
+              <form id="live-stream-form" class="stream-connect-form">
+                <label class="field-label" for="live-stream-url">HLS playlist URL
+                  <span>Use an HTTP(S) .m3u8 URL that this browser can access.</span>
+                  <input id="live-stream-url" type="url" inputmode="url" autocomplete="off" placeholder="https://camera.example/live/index.m3u8" required />
+                </label>
+                <div class="stream-actions">
+                  <button class="button button-primary" type="submit">Connect live feed <span>→</span></button>
+                  <button id="live-disconnect" class="button button-outline" type="button" disabled>Disconnect</button>
+                </div>
+              </form>
+              <div id="live-stream-error" class="inline-error" hidden role="alert"></div>
+              <p class="live-privacy-note">The stream is played directly in this browser; its URL is not stored or sent to the backend. The HLS host must allow browser playback (CORS). Live footage is not automatically analyzed.</p>
+            </article>
+            <aside class="live-side-panel">
+              <article class="card live-feed-card">
+                <span class="eyebrow">FEED CONNECTION</span>
+                <h3>Live source</h3>
+                <p id="live-feed-help">No camera endpoint is configured yet. Add the HLS playlist URL above to connect.</p>
+                <div class="grounding-rule"><span>✓</span> HLS playback in the browser</div>
+                <div class="grounding-rule"><span>✓</span> Existing event and telemetry data remain in Overview</div>
+              </article>
+              <article class="card live-data-card">
+                <span class="eyebrow">INDEXED SECURITY DATA</span>
+                <h3>Recorded activity</h3>
+                <p>Live video playback and indexed security records are separate. Use the existing Overview, Event log, Timeline, Entities, and Ask pages to review backend data.</p>
+                <button class="text-button" type="button" data-page-link="overview">Open security overview <span>→</span></button>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <section id="page-overview" class="page-panel" hidden>
+          <div id="summary-banner" class="summary-banner">
+            <span class="summary-symbol">✳</span>
+            <div><span id="video-summary-label" class="eyebrow">INDEXED ACTIVITY SUMMARY</span><p id="video-summary">Loading indexed activity…</p></div>
+            <span class="summary-live"><span class="live-dot"></span> Updated from index</span>
+          </div>
+
+          <div class="stats-grid" id="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Frames indexed</span><span class="stat-icon blue">▧</span></div><strong id="stat-frames">—</strong><span class="stat-foot">Stored frame records</span></article>
+            <article class="stat-card"><div class="stat-top"><span>Events logged</span><span class="stat-icon green">≡</span></div><strong id="stat-events">—</strong><span class="stat-foot">Evidence-linked activity</span></article>
+            <article class="stat-card alert-stat"><div class="stat-top"><span>Alerts recorded</span><span class="stat-icon orange">⚑</span></div><strong id="stat-alerts">—</strong><span id="stat-alerts-foot" class="stat-foot">By severity: —</span></article>
+            <article class="stat-card"><div class="stat-top"><span>Unique entities</span><span class="stat-icon violet">◎</span></div><strong id="stat-entities">—</strong><span class="stat-foot">People and vehicles tracked</span></article>
+          </div>
+
+          <div class="overview-grid">
+            <article class="card drone-card">
+              <div class="card-heading"><div><span class="eyebrow">AIRCRAFT</span><h2>Drone status</h2></div><span id="drone-status-badge" class="status-tag">Awaiting telemetry</span></div>
+              <div class="drone-identity"><div class="drone-illustration" aria-hidden="true"><svg viewBox="0 0 96 72"><path d="M48 22 32 31l-9-8-7 4 9 11-2 17h50l-2-17 9-11-7-4-9 8-16-9ZM42 22h12l-3-7h-6l-3 7ZM28 34l-8-4-4 4 8 8m44-8 8-4 4 4-8 8M35 55l-5 7m31-7 5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="37" r="4" fill="currentColor"/></svg></div><div class="drone-info"><h3 id="drone-name">Docked unit</h3><span id="drone-id" class="muted">ID unavailable</span><div class="drone-zone"><span class="zone-pin">⌖</span><span id="drone-zone">Waiting for latest frame</span></div></div></div>
+              <div class="drone-metrics">
+                <div><span class="metric-label">BATTERY</span><strong id="drone-battery">—</strong><div class="battery-track"><span id="drone-battery-fill"></span></div></div>
+                <div><span class="metric-label">ALTITUDE</span><strong id="drone-altitude">—</strong><span class="metric-sub">meters</span></div>
+                  <div><span class="metric-label">DATA LINK</span><strong id="drone-connectivity"><span class="connectivity-dot"></span> —</strong><span class="metric-sub" id="drone-updated">No telemetry yet</span></div>
+              </div>
+            </article>
+
+            <article class="card telemetry-card">
+              <div class="card-heading"><div><span class="eyebrow">FLIGHT DATA</span><h2>Live telemetry</h2></div><div class="chart-legend"><span><i class="legend-altitude"></i>Altitude</span><span><i class="legend-battery"></i>Battery</span></div></div>
+              <div class="chart-wrap" id="telemetry-chart" aria-label="Altitude and battery telemetry chart"></div>
+              <div class="chart-foot"><span>Based on recorded telemetry</span><span id="telemetry-point-count">0 data points</span></div>
+            </article>
+          </div>
+
+          <div class="overview-grid lower-grid">
+            <article class="card alerts-card">
+              <div class="card-heading"><div><span class="eyebrow">NEEDS ATTENTION</span><h2>Recent alerts <span id="alert-count-chip" class="count-chip">0</span></h2></div><button class="text-button" data-page-link="events">View event log <span>→</span></button></div>
+              <div id="alerts-list" class="alerts-list"></div>
+            </article>
+            <article class="card missions-card">
+              <div class="card-heading"><div><span class="eyebrow">RECENT ACTIVITY</span><h2>Latest frames</h2></div><button class="text-button" data-page-link="timeline">View timeline <span>→</span></button></div>
+              <div id="recent-frames" class="recent-frames"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="page-events" class="page-panel" hidden>
+          <div class="card table-card">
+            <div class="table-toolbar">
+              <div><span class="eyebrow">SEARCHABLE INDEX</span><h2>Event log</h2><p>Every row links to the frame that supports it.</p></div>
+              <div class="filters">
+                <label class="search-input"><span>⌕</span><input id="event-search" type="search" placeholder="Search events…" /></label>
+                <select id="event-type" aria-label="Filter by object"><option value="">All objects</option><option value="person">Person</option><option value="vehicle">Vehicle</option><option value="object">Other object</option></select>
+                <select id="event-zone" aria-label="Filter by zone"><option value="">All zones</option><option value="main_gate">Main gate</option><option value="garage">Garage</option><option value="driveway">Driveway</option><option value="perimeter_fence">Perimeter fence</option><option value="front_door">Front door</option><option value="backyard">Backyard</option><option value="dock">Dock</option></select>
+                <input id="event-start" type="date" aria-label="Start date" />
+                <input id="event-end" type="date" aria-label="End date" />
+              </div>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>TIME</th><th>OBJECT</th><th>ATTRIBUTES</th><th>ZONE</th><th>ENTITY</th><th>EVIDENCE</th></tr></thead><tbody id="events-table"></tbody></table></div>
+            <div id="events-empty" class="empty-state" hidden><span>⌕</span><strong>No matching events</strong><p>Try changing your filters or date range.</p></div>
+            <div id="events-loading" class="skeleton-list"><i></i><i></i><i></i></div>
+          </div>
+        </section>
+
+        <section id="page-timeline" class="page-panel" hidden>
+          <article class="card timeline-card">
+            <div class="card-heading"><div><span class="eyebrow">FRAME INDEX</span><h2>Activity timeline</h2><p>Select a frame marker to inspect its description, detections and telemetry.</p></div><div class="timeline-meta"><div class="timeline-legend"><span><i class="person-key"></i>Person</span><span><i class="vehicle-key"></i>Vehicle</span><span><i class="object-key"></i>Other</span></div><span class="date-pill" id="timeline-count">0 indexed frames</span></div></div>
+            <div class="timeline-track-wrap"><div id="timeline-track" class="timeline-track"></div></div>
+            <div id="timeline-empty" class="empty-state" hidden><span>⌁</span><strong>No frames indexed yet</strong><p>Frame markers will appear here as the backend ingests drone video.</p></div>
+          </article>
+          <article id="frame-inspector" class="card frame-inspector">
+            <div class="frame-placeholder"><span class="frame-placeholder-icon">▧</span><div><strong>Select a frame</strong><p>Frame descriptions are text records, not stored video.</p></div></div>
+          </article>
+        </section>
+
+        <section id="page-video" class="page-panel" hidden>
+          <div class="section-title"><div><span class="eyebrow">VIDEO ANALYSIS</span><h2>Analyze a local video</h2><p>Sample frames for detections, evidence-linked events, alerts, a video summary, and follow-up questions.</p></div></div>
+          <div class="upload-layout">
+            <article class="card video-upload-card">
+              <label class="upload-picker" for="video-file">
+                <span class="upload-picker-icon">↑</span>
+                <span><strong>Choose a video from this device</strong><small>MP4, WebM, MOV, or another browser-supported format</small></span>
+                <span class="button button-outline">Browse video</span>
+              </label>
+              <input id="video-file" class="sr-only" type="file" accept="video/*" />
+              <div id="video-file-name" class="video-file-name" hidden></div>
+              <video id="video-preview" class="video-preview" controls playsinline preload="metadata" hidden></video>
+              <div class="privacy-note"><span>✓</span> The original video stays in your browser. Clicking Analyze sends sampled still frames to the configured vision provider; indexed detections, logs, alerts, summaries, and metadata are stored.</div>
+              <div id="video-upload-empty" class="video-empty"><span>▶</span><strong>Select a video to preview it here</strong><p>Choose Analyze to process sampled frames, or annotate individual frames manually below.</p></div>
+            </article>
+
+            <aside class="card annotation-guide">
+              <div class="agent-avatar">✳</div>
+              <span class="eyebrow">PROCESSING</span>
+              <h3>Vision with a local fallback</h3>
+              <p>Gemini Flash is used when GEMINI_API_KEY is configured. If no key is set or Gemini reaches its rate limit, the backend uses local YOLO when its optional dependencies and weights are installed.</p>
+              <div class="grounding-rule"><span>✓</span> No person identification or intent inference</div>
+              <div class="grounding-rule"><span>✓</span> Zones are assigned only from configured polygons</div>
+            </aside>
+          </div>
+
+          <article class="card video-analysis-card">
+            <div class="card-heading"><div><span class="eyebrow">AUTOMATIC ANALYSIS</span><h2>Analyze sampled frames</h2><p>Video is decoded locally; JPEG samples are sent sequentially to the backend.</p></div><span id="video-position" class="date-pill">No video selected</span></div>
+            <div class="analysis-controls">
+              <label class="field-label" for="video-start-time">Video start time <span>Used to build frame timestamps</span><input id="video-start-time" type="datetime-local" /></label>
+              <label class="field-label" for="analysis-interval">Sample interval <span>Seconds between frames</span><input id="analysis-interval" type="number" min="1" max="600" step="1" value="10" /></label>
+              <button id="analyze-video-button" class="button button-primary" type="button" disabled>Analyze video <span>→</span></button>
+              <button id="capture-video-time" class="button button-outline" type="button" disabled>Use current video time</button>
+            </div>
+            <div id="analysis-progress-wrap" class="analysis-progress-wrap" hidden>
+              <progress id="analysis-progress" max="1" value="0"></progress>
+              <span id="analysis-progress-label">Preparing frames…</span>
+            </div>
+            <div id="analysis-error" class="inline-error" hidden role="alert"></div>
+            <div id="analysis-output" class="analysis-output" hidden aria-live="polite"></div>
+          </article>
+
+          <article class="card frame-entry-card">
+            <div class="card-heading"><div><span class="eyebrow">OPTIONAL MANUAL ANNOTATION</span><h2>Index a moment manually</h2><p>Use this option when you want to add a verified description or telemetry.</p></div></div>
+            <div class="capture-row">
+              <label class="field-label" for="frame-timestamp">Frame timestamp <span>ISO timestamp saved to the index</span><input id="frame-timestamp" type="datetime-local" /></label>
+            </div>
+            <form id="frame-ingest-form">
+              <label class="field-label description-field" for="frame-description">Frame description <span>State only what is visible, e.g. “A person is at the main gate”</span><textarea id="frame-description" rows="3" placeholder="Describe the objects, zone, and visible action…" required></textarea></label>
+              <div class="telemetry-fields">
+                <label class="field-label" for="frame-zone">Zone<select id="frame-zone" required><option value="">Select zone</option><option value="main_gate">Main gate</option><option value="garage">Garage</option><option value="driveway">Driveway</option><option value="perimeter_fence">Perimeter fence</option><option value="front_door">Front door</option><option value="backyard">Backyard</option><option value="dock">Dock</option></select></label>
+                <label class="field-label" for="frame-lat">Latitude<input id="frame-lat" type="number" step="any" placeholder="Optional" /></label>
+                <label class="field-label" for="frame-lon">Longitude<input id="frame-lon" type="number" step="any" placeholder="Optional" /></label>
+                <label class="field-label" for="frame-alt">Altitude (m)<input id="frame-alt" type="number" step="any" placeholder="Optional" /></label>
+                <label class="field-label" for="frame-battery">Battery (%)<input id="frame-battery" type="number" min="0" max="100" step="any" placeholder="Optional" /></label>
+              </div>
+              <div class="ingest-submit-row"><span>Missing telemetry fields are saved as unknown and flagged for data quality.</span><button id="ingest-frame-button" class="button button-primary" type="submit">Index this frame <span>→</span></button></div>
+            </form>
+            <div id="frame-ingest-error" class="inline-error" hidden role="alert"></div>
+            <div id="frame-ingest-result" class="ingest-result" hidden aria-live="polite"></div>
+          </article>
+        </section>
+
+        <section id="page-entities" class="page-panel" hidden>
+          <div class="section-title"><div><span class="eyebrow">ENTITY INDEX</span><h2>Recognised entities</h2><p>Persistent entity records, with activity grounded in indexed frames.</p></div></div>
+          <div id="entities-grid" class="entities-grid"></div>
+          <div id="entities-empty" class="empty-state card" hidden><span>◎</span><strong>No entities indexed</strong><p>Detected people and vehicles will appear here.</p></div>
+        </section>
+
+        <section id="page-agent" class="page-panel" hidden>
+          <div class="agent-layout">
+            <article class="card agent-card">
+              <div class="agent-intro"><div class="agent-avatar">✳</div><div><span class="eyebrow">EVIDENCE-GROUNDED Q&amp;A</span><h2>Ask the security agent</h2><p>Answers come from your indexed frames, events and alerts. Each response includes supporting records.</p></div></div>
+              <div class="suggestion-label">TRY ASKING</div>
+              <div class="suggestions">
+                <button class="suggestion" data-question="What objects were in the video?">What objects were in the video?<span>↗</span></button>
+                <button class="suggestion" data-question="Show all truck events">Show all truck events<span>↗</span></button>
+                <button class="suggestion" data-question="Any alerts after midnight?">Any alerts after midnight?<span>↗</span></button>
+              </div>
+              <form id="ask-form" class="ask-form"><label class="sr-only" for="ask-input">Ask about indexed security activity</label><input id="ask-input" placeholder="Ask about activity at your property…" required /><button class="button button-primary" type="submit">Ask agent <span>→</span></button></form>
+              <div id="ask-error" class="inline-error" hidden></div>
+              <div id="answer-area" class="answer-area"></div>
+            </article>
+            <aside class="card grounding-card"><div class="grounding-icon">⌕</div><h3>Grounded by design</h3><p>The agent does not identify people or infer intent. It uses stored records and shows the frame IDs and timestamps behind each answer.</p><div class="grounding-rule"><span>✓</span> Traceable evidence</div><div class="grounding-rule"><span>✓</span> No invented counts</div><div class="grounding-rule"><span>✓</span> Human approval for escalation</div></aside>
+          </div>
+        </section>
+
+        <footer class="workspace-footer"><span>Drone Security Analyst</span><span>Evidence indexed locally <i class="footer-dot"></i></span></footer>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "drone-security-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "hls.js": "1.7.4"
+  }
+}

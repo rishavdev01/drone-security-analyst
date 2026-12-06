@@ -1,0 +1,12 @@
+{
+  "coordinate_space": "normalized",
+  "zones": [
+    { "name": "main_gate", "polygon": [] },
+    { "name": "garage", "polygon": [] },
+    { "name": "driveway", "polygon": [] },
+    { "name": "perimeter_fence", "polygon": [] },
+    { "name": "front_door", "polygon": [] },
+    { "name": "backyard", "polygon": [] },
+    { "name": "dock", "polygon": [] }
+  ]
+}
