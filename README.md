@@ -1,9 +1,3 @@
----
-title: Drone Security Analyst
-sdk: docker
-app_port: 7860
----
-
 # Drone Security Analyst
 
 Dashboard for reviewing drone footage: upload a video, analyze sampled frames with YOLO,
